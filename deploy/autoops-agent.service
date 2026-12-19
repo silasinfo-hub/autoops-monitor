@@ -1,0 +1,15 @@
+[Unit]
+Description=AutoOps Monitor lightweight host agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=autoops
+WorkingDirectory=/opt/autoops-monitor
+ExecStart=/opt/autoops-monitor/.venv/bin/python agent/collector.py --api-url http://localhost:8000/api/v1 --host-name %H --api-key troque-por-uma-chave-forte --interval 30
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
