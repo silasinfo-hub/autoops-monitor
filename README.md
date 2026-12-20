@@ -86,3 +86,100 @@ autoops-monitor/
 ├── docker-compose.yml               # Orquestração local
 └── README.md
 ```
+
+---
+## 🔌 Principais Endpoints da API
+
+Base local: `http://localhost:8000` — documentação interativa em `/docs`.
+As rotas de agentes, checagens e alertas exigem o header `X-API-Key`.
+
+| Método | Rota | Descrição |
+| :--- | :--- | :--- |
+| `GET` | `/health` | Healthcheck do serviço |
+| `POST` | `/api/v1/agents/heartbeat` | Recebe métricas de CPU, memória, disco e uptime de um host |
+| `GET` | `/api/v1/agents` | Lista os agentes conhecidos e o último heartbeat |
+| `POST` | `/api/v1/checks/tcp` | Testa conectividade TCP com um host e porta |
+| `GET` | `/api/v1/alerts` | Lista os alertas recentes |
+| `POST` | `/api/v1/alerts/test-webhook` | Dispara um alerta de teste pelo webhook configurado |
+
+---
+
+## 🧰 Stack Tecnológica
+
+- **API:** Python 3.12, FastAPI, Pydantic v2 e Uvicorn
+- **Agente:** Python com psutil e httpx
+- **Alertas:** webhooks HTTP (Discord, Slack, Teams ou endpoint customizado)
+- **Infraestrutura:** Docker, Docker Compose e systemd
+
+---
+
+## 🚀 Setup Local
+
+Pré-requisitos: Docker e Docker Compose instalados.
+
+```bash
+git clone https://github.com/silasinfo-hub/autoops-monitor.git
+cd autoops-monitor
+cp .env.example .env
+docker compose up --build
+```
+
+- API: `http://localhost:8000`
+- Documentação interativa: `http://localhost:8000/docs`
+- Healthcheck: `http://localhost:8000/health`
+
+Para rodar o agente coletor em um host monitorado:
+
+```bash
+pip install -r requirements.txt
+python agent/collector.py \
+  --api-url http://localhost:8000/api/v1 \
+  --host-name meu-servidor \
+  --api-key troque-por-uma-chave-forte \
+  --interval 30
+```
+
+Em Linux, o arquivo `deploy/autoops-agent.service` serve de modelo para
+rodar o agente como serviço systemd.
+
+---
+
+## 🔐 Variáveis de Ambiente
+
+Copie `.env.example` para `.env` e ajuste os valores:
+
+| Variável | Descrição |
+| :--- | :--- |
+| `APP_ENV` | Ambiente de execução (`development`, `production`) |
+| `PORT` | Porta da API (padrão `8000`) |
+| `API_KEY` | Chave exigida no header `X-API-Key` — troque em produção |
+| `WEBHOOK_URL` | URL que recebe os alertas (opcional) |
+| `ALERT_COOLDOWN_SECONDS` | Janela de deduplicação de alertas |
+| `CHECK_TIMEOUT_SECONDS` | Timeout das checagens e do webhook |
+
+> Nunca versione o arquivo `.env` real. Ele já está listado no `.gitignore`.
+
+---
+
+## 🧪 Testes
+
+```bash
+pip install -r requirements.txt
+pytest
+```
+
+Os testes em `tests/` cobrem o healthcheck e a exigência de API Key nas
+rotas protegidas.
+
+---
+
+## 🗺️ Roadmap
+
+- [ ] Histórico em time-series (PostgreSQL / TimescaleDB)
+- [ ] Integração bidirecional com filas de chamados
+
+---
+
+## 📄 Licença
+
+Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).
