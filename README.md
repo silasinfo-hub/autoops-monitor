@@ -47,7 +47,7 @@ O **AutoOps Monitor** foi projetado para reduzir o tempo de detecção de falhas
 
 ---
 
-## 🏗️ Arquitetura
+## 🏗 Arquitetura
 
 O sistema separa ingestão, avaliação e notificação em componentes independentes:
 
@@ -173,7 +173,7 @@ rotas protegidas.
 
 ---
 
-## 🗺️ Roadmap
+## 🗺 Roadmap
 
 - [ ] Histórico em time-series (PostgreSQL / TimescaleDB)
 - [ ] Integração bidirecional com filas de chamados
